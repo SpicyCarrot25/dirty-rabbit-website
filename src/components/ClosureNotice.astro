@@ -1,0 +1,30 @@
+---
+// Christmas closure notice, 21 December 2026 – 6 January 2027 (reopens 7 January 2027).
+// Approved copy (Fable, 20 Dec 2026). Other languages use the English line.
+interface Props { lang: string }
+const { lang } = Astro.props;
+const lines: Record<string, string> = {
+  ca: 'Tancat per Nadal. Tornem el 7 de gener. Bones festes!',
+  es: 'Cerrado por Navidad. Volvemos el 7 de enero. ¡Felices fiestas!',
+  en: 'Closed for Christmas. Back on 7 January. Happy holidays!',
+};
+const text = lines[lang] ?? lines.en;
+const textLang = lines[lang] ? lang : 'en';
+// Reopening: 7 January 2027 00:00 Europe/Madrid.
+const reopens = '2027-01-06T23:00:00Z';
+const active = Date.now() < Date.parse(reopens);
+---
+{active && <>
+  <aside id="closure-notice" data-closure-notice data-until={reopens} lang={textLang} role="status" class="fixed bottom-0 left-0 right-0 z-40 bg-red text-white text-center text-sm md:text-base px-4 py-2">
+    <p>{text}</p>
+  </aside>
+  <div data-closure-notice class="h-10" aria-hidden="true"></div>
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('closure-notice');
+      if (el && Date.now() >= Date.parse(el.getAttribute('data-until'))) {
+        document.querySelectorAll('[data-closure-notice]').forEach(function (n) { n.remove(); });
+      }
+    })();
+  </script>
+</>}
